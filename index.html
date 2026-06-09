@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>🏆 البطولة الذكية - مجموعات زوجية ودوري متوازن</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+            --card-bg: rgba(31, 41, 55, 0.65);
+            --input-bg: rgba(17, 24, 39, 0.85);
+            --primary: #fbbf24;
+            --primary-hover: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', 'Tajawal', sans-serif;
+            color: var(--text-main);
+            padding: 20px 12px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 1.8rem; background: linear-gradient(135deg, #fff 20%, var(--primary) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .mode-badge { display: inline-block; background: rgba(251, 191, 36, 0.2); color: var(--primary); border-radius: 50px; padding: 4px 12px; font-size: 0.75rem; margin-top: 8px; }
+
+        .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 25px; }
+        .stat-card { background: var(--card-bg); backdrop-filter: blur(12px); padding: 12px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; }
+        .stat-icon { font-size: 1.8rem; background: rgba(251, 191, 36, 0.1); width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); }
+
+        .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; background: rgba(17, 24, 39, 0.6); padding: 6px; border-radius: 50px; margin-bottom: 25px; }
+        .tab-btn { background: transparent; border: none; padding: 8px 18px; border-radius: 50px; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+        .tab-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #0b0f19; }
+
+        .tab-panel { display: none; animation: fade 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+        .card { background: var(--card-bg); backdrop-filter: blur(12px); border-radius: var(--radius-lg); padding: 20px 16px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 18px; border-right: 4px solid var(--primary); padding-right: 12px; color: var(--primary); display: flex; justify-content: space-between; flex-wrap: wrap; }
+
+        input, textarea { width: 100%; padding: 10px 14px; background: rgba(17, 24, 39, 0.85); border: 2px solid rgba(255,255,255,0.08); border-radius: var(--radius-md); color: white; font-family: inherit; }
+        button { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #0b0f19; border: none; padding: 10px 20px; border-radius: 50px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        button.secondary { background: rgba(255,255,255,0.08); color: white; }
+        button.danger { background: linear-gradient(135deg, var(--danger), #b91c1c); color: white; }
+
+        .teams-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .team-badge { background: rgba(255,255,255,0.05); padding: 6px 14px; border-radius: 50px; display: flex; gap: 8px; align-items: center; }
+        .delete-team { cursor: pointer; color: #aaa; font-weight: bold; }
+
+        .match-row { background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-md); margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .score-inputs { display: flex; gap: 8px; align-items: center; }
+        .score-inputs input { width: 60px; text-align: center; padding: 6px; }
+
+        .ko-stage-container { overflow-x: auto; }
+        .tree-flex { display: flex; gap: 20px; min-width: max-content; flex-wrap: wrap; justify-content: center; }
+        .tree-column { min-width: 240px; }
+        .ko-card { background: rgba(0,0,0,0.5); padding: 12px; border-radius: var(--radius-md); margin-bottom: 12px; }
+
+        .celebration-banner { background: var(--primary); color: #0b0f19; text-align: center; padding: 20px; border-radius: var(--radius-lg); margin-top: 20px; }
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; display: none; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th, td { padding: 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { color: var(--primary); }
+        .top-two { background: rgba(16, 185, 129, 0.15); }
+        @media (max-width: 640px) { .match-row { flex-direction: column; } .score-inputs { justify-content: center; } .tab-btn { padding: 6px 12px; font-size: 0.7rem; } }
+    </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="container">
+    <div class="header">
+        <h1>🏆 منشئ البطولات الاحترافي</h1>
+        <p>نظام المجموعات الزوجية المتوافقة مع خروج المغلوب أو نظام الدوري (4 مباريات)</p>
+        <div class="mode-badge" id="modeBadge">⚙️ جاهز للإعداد</div>
+    </div>
+
+    <div class="stats-bar" id="statsBar"></div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="teams">🏷️ الفرق</button>
+        <button class="tab-btn" data-tab="groups">📊 الترتيب</button>
+        <button class="tab-btn" data-tab="matches">🎯 المباريات</button>
+        <button class="tab-btn" data-tab="knockout">🏆 الإقصائيات</button>
+    </div>
+
+    <div id="teams-tab" class="tab-panel active">
+        <div class="card">
+            <div class="card-title">➕ إدارة الفرق</div>
+            <div class="form-row" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                <input type="text" id="singleTeam" placeholder="اسم الفريق" style="flex: 1;">
+                <button id="addTeamBtn">إضافة</button>
+            </div>
+            <textarea id="bulkTeams" rows="2" placeholder="إضافة عدة فرق (كل فريق بسطر)"></textarea>
+            <button id="addBulkBtn" class="secondary" style="margin-top: 10px;">➕ إضافة دفعة واحدة</button>
+            <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.1);">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between;">
+                <button id="autoTournamentBtn">🎲 إنشاء نظام المجموعات (عدد زوجي دائم)</button>
+                <button id="forceLeagueBtn" class="secondary">🔄 فرض نظام الدوري (4 مباريات فقط)</button>
+                <button id="resetBtn" class="danger">🗑️ إعادة تعيين</button>
+            </div>
+            <div class="teams-grid" id="teamsList"></div>
+        </div>
+    </div>
+
+    <div id="groups-tab" class="tab-panel"><div class="card" id="standingsDisplay"></div></div>
+    <div id="matches-tab" class="tab-panel"><div class="card" id="matchesDisplay"></div></div>
+    <div id="knockout-tab" class="tab-panel"><div class="card" id="knockoutDisplay"></div></div>
+</div>
+
+<script>
+    let state = {
+        teams: [],
+        mode: null, // 'groups' or 'league'
+        groups: {}, groupMatches: {}, groupStandings: {},
+        leagueMatches: [], leagueStandings: [],
+        qualifiedTeams: [], knockoutMatches: [], champion: null
+    };
+
+    function save() { localStorage.setItem('tournament_smart_v5', JSON.stringify(state)); }
+    function load() {
+        let saved = localStorage.getItem('tournament_smart_v5');
+        if (saved) {
+            try {
+                state = JSON.parse(saved);
+                if (state.mode === 'groups') recalcAllGroups();
+                if (state.mode === 'league') computeLeagueStandings();
+                updateQualified();
+                buildKnockoutIfNeeded();
+            } catch(e) {}
+        }
+        renderAll();
+    }
+
+    // ---------------------- منطق المجموعات الزوجية المطور ----------------------
+    function initGroups() {
+        let teams = [...state.teams];
+        let numTeams = teams.length;
+        
+        // خوارزمية تحديد عدد المجموعات لتكون زوجية دائماً وتلائم خروج المغلوب
+        let numGroups = 2; 
+        if (numTeams >= 24) numGroups = 6;
+        else if (numTeams >= 14) numGroups = 4;
+        else numGroups = 2;
+
+        let gNames = [];
+        for(let i=0; i<numGroups; i++) gNames.push(String.fromCharCode(65 + i)); // A, B, C, D...
+        
+        let groups = {};
+        gNames.forEach(g => groups[g] = []);
+        
+        // خلط عشوائي للقرعة
+        for (let i = numTeams - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [teams[i], teams[j]] = [teams[j], teams[i]]; }
+        
+        let idx = 0;
+        for (let t of teams) { groups[gNames[idx % numGroups]].push(t); idx++; }
+        
+        state.groups = groups;
+        state.groupMatches = {};
+        
+        for (let g in groups) {
+            let list = groups[g];
+            let matches = [];
+            // نظام مجموعات تقليدي: كل فريق يلعب ضد فرق مجموعته
+            for (let i=0; i<list.length; i++) {
+                for (let j=i+1; j<list.length; j++) {
+                    matches.push({ home: list[i], away: list[j], homeScore:0, awayScore:0, locked:false });
+                }
+            }
+            state.groupMatches[g] = matches;
+            computeGroupStandings(g);
+        }
+    }
+    
+    function computeGroupStandings(g) {
+        let teamsList = state.groups[g] || [];
+        let stats = {};
+        teamsList.forEach(t => stats[t] = { team:t, played:0, won:0, draw:0, lost:0, gf:0, ga:0, gd:0, pts:0 });
+        
+        (state.groupMatches[g] || []).forEach(m => {
+            if (m.locked) {
+                stats[m.home].played++; stats[m.away].played++;
+                stats[m.home].gf += m.homeScore; stats[m.home].ga += m.awayScore;
+                stats[m.away].gf += m.awayScore; stats[m.away].ga += m.homeScore;
+                if (m.homeScore > m.awayScore) { stats[m.home].won++; stats[m.away].lost++; stats[m.home].pts += 3; }
+                else if (m.homeScore < m.awayScore) { stats[m.away].won++; stats[m.home].lost++; stats[m.away].pts += 3; }
+                else { stats[m.home].draw++; stats[m.away].draw++; stats[m.home].pts += 1; stats[m.away].pts += 1; }
+            }
+        });
+        for (let t in stats) stats[t].gd = stats[t].gf - stats[t].ga;
+        let arr = Object.values(stats);
+        arr.sort((a,b) => { if(b.pts !== a.pts) return b.pts - a.pts; if(b.gd !== a.gd) return b.gd - a.gd; return b.gf - a.gf; });
+        state.groupStandings[g] = arr;
+    }
+    function recalcAllGroups() { for (let g in state.groups) computeGroupStandings(g); }
+
+    // ---------------------- نظام الدوري (4 مباريات فقط لكل فريق) ----------------------
+    function buildLeagueMatches() {
+        let teams = [...state.teams];
+        let numTeams = teams.length;
+        if (numTeams < 5) {
+            let matches = [];
+            for (let i = 0; i < numTeams; i++) {
+                for (let j = i + 1; j < numTeams; j++) {
+                    matches.push({ home: teams[i], away: teams[j], homeScore: 0, awayScore: 0, locked: false });
+                }
+            }
+            return matches;
+        }
+
+        for (let i = numTeams - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [teams[i], teams[j]] = [teams[j], teams[i]]; }
+
+        let matches = [];
+        let matchCountMap = new Map();
+        teams.forEach(t => matchCountMap.set(t, 0));
+        let pairedSet = new Set();
+
+        for (let round = 0; round < 15; round++) { 
+            for (let i = 0; i < numTeams; i++) {
+                let home = teams[i];
+                if (matchCountMap.get(home) >= 4) continue;
+
+                let opponents = teams.filter(away => {
+                    if (home === away) return false;
+                    if (matchCountMap.get(away) >= 4) return false;
+                    let key = [home, away].sort().join('|');
+                    return !pairedSet.has(key);
+                });
+
+                if (opponents.length > 0) {
+                    opponents.sort((a, b) => matchCountMap.get(a) - matchCountMap.get(b));
+                    let away = opponents[0];
+                    let key = [home, away].sort().join('|');
+                    pairedSet.add(key);
+                    matchCountMap.set(home, matchCountMap.get(home) + 1);
+                    matchCountMap.set(away, matchCountMap.get(away) + 1);
+                    matches.push({ home: home, away: away, homeScore: 0, awayScore: 0, locked: false });
+                }
+            }
+        }
+        return matches;
+    }
+    
+    function computeLeagueStandings() {
+        let map = new Map();
+        state.teams.forEach(t => map.set(t, { team:t, played:0, won:0, draw:0, lost:0, gf:0, ga:0, gd:0, pts:0 }));
+        state.leagueMatches.forEach(m => {
+            if (m.locked) {
+                let h = map.get(m.home), a = map.get(m.away);
+                if (h && a) {
+                    h.played++; a.played++;
+                    h.gf += m.homeScore; h.ga += m.awayScore;
+                    a.gf += m.awayScore; a.ga += m.homeScore;
+                    if (m.homeScore > m.awayScore) { h.won++; a.lost++; h.pts += 3; }
+                    else if (m.homeScore < m.awayScore) { a.won++; h.lost++; a.pts += 3; }
+                    else { h.draw++; a.draw++; h.pts += 1; a.pts += 1; }
+                }
+            }
+        });
+        let arr = Array.from(map.values());
+        arr.forEach(s => s.gd = s.gf - s.ga);
+        arr.sort((a,b) => { if(b.pts !== a.pts) return b.pts - a.pts; if(b.gd !== a.gd) return b.gd - a.gd; return b.gf - a.gf; });
+        state.leagueStandings = arr;
+    }
+    
+    // ---------------------- حساب المتأهلين لشجرة الإقصائيات الزوجية ----------------------
+    function updateQualified() {
+        if (state.mode === 'groups') {
+            let all = [];
+            let sortedGroups = Object.keys(state.groups).sort();
+            sortedGroups.forEach(g => {
+                let st = state.groupStandings[g] || [];
+                if (st.length >= 1) all.push(st[0].team);
+                if (st.length >= 2) all.push(st[1].team);
+            });
+            // إذا كان عدد المتأهلين 12 (من 6 مجموعات) نأخذ أول 8 كعدد قياسي ملائم للتصفيات الربع نهائية مباشرة
+            if (all.length === 12) all = all.slice(0, 8); 
+            state.qualifiedTeams = all;
+        } else {
+            let total = state.teams.length;
+            let qualCount = 4;
+            if (total >= 16) qualCount = 8;
+            state.qualifiedTeams = state.leagueStandings.slice(0, qualCount).map(s => s.team);
+        }
+    }
+    
+    function buildKnockoutIfNeeded() {
+        let q = state.qualifiedTeams;
+        let powerOfTwo = [2, 4, 8, 16];
+        let targetSize = 4;
+        
+        for (let p of powerOfTwo) { if (q.length >= p) targetSize = p; }
+        if (q.length < 4) targetSize = 2; // مباراة نهائية مباشرة في حال قلة الفرق
+
+        let ordered = q.slice(0, targetSize);
+        while(ordered.length < targetSize) { ordered.push("?"); }
+
+        let rounds = [];
+        if (targetSize === 8) rounds = ['ربع النهائي', 'نصف النهائي', 'النهائي'];
+        else if (targetSize === 4) rounds = ['نصف النهائي', 'النهائي'];
+        else rounds = ['النهائي'];
+
+        let matches = [];
+        let idx = 0;
+        for (let r of rounds) {
+            let pairs = (r === 'ربع النهائي') ? 4 : (r === 'نصف النهائي' ? 2 : 1);
+            for (let i=0; i<pairs; i++) {
+                let isFirst = (r === rounds[0]);
+                matches.push({ round: r, home: isFirst ? ordered[idx] : "?", away: isFirst ? ordered[idx+1] : "?", homeScore:0, awayScore:0, locked:false, winner:null });
+                if (isFirst) idx += 2;
+            }
+        }
+        if (state.knockoutMatches && state.knockoutMatches.length === matches.length) {
+            for (let i=0; i<matches.length; i++) if (state.knockoutMatches[i]?.locked) matches[i] = state.knockoutMatches[i];
+        }
+        state.knockoutMatches = matches;
+        propagateWinners();
+    }
+    
+    function propagateWinners() {
+        let ko = state.knockoutMatches;
+        let qf = ko.filter(m => m.round === 'ربع النهائي');
+        let sf = ko.filter(m => m.round === 'نصف النهائي');
+        let fin = ko.filter(m => m.round === 'النهائي');
+        
+        if (qf.length === 4 && sf.length === 2) {
+            if (qf[0]?.locked) sf[0].home = qf[0].winner;
+            if (qf[1]?.locked) sf[0].away = qf[1].winner;
+            if (qf[2]?.locked) sf[1].home = qf[2].winner;
+            if (qf[3]?.locked) sf[1].away = qf[3].winner;
+        }
+        if (sf.length === 2 && fin.length === 1) {
+            if (sf[0]?.locked) fin[0].home = sf[0].winner;
+            if (sf[1]?.locked) fin[0].away = sf[1].winner;
+        }
+        if (fin.length && fin[0].locked) { if (state.champion !== fin[0].winner) { state.champion = fin[0].winner; triggerCelebration(); } }
+        else state.champion = null;
+        save();
+    }
+    
+    function createSmartTournament(forceLeague = false) {
+        if (state.teams.length < 4) { alert("يجب إضافة 4 فرق على الأقل لتهيئة نظام الدوري الزوجي والمجموعات"); return false; }
+        if (forceLeague) {
+            state.mode = 'league';
+            state.groups = {}; state.groupMatches = {}; state.groupStandings = {};
+            state.leagueMatches = buildLeagueMatches();
+            computeLeagueStandings();
+            document.getElementById('modeBadge').innerHTML = `🔄 وضع الدوري المطور: 4 مباريات لكل فريق (${state.teams.length} فريق)`;
+        } else {
+            state.mode = 'groups';
+            state.leagueMatches = [];
+            initGroups();
+            let totalG = Object.keys(state.groups).length;
+            document.getElementById('modeBadge').innerHTML = `🏆 وضع المجموعات الزوجية: تم إنشاء (${totalG}) مجموعات بنجاح`;
+        }
+        state.knockoutMatches = [];
+        state.champion = null;
+        updateQualified();
+        buildKnockoutIfNeeded();
+        save();
+        renderAll();
+        return true;
+    }
+    
+    // ---------------------- حفظ وتعديل النتائج ----------------------
+    function saveGroupMatch(group, idx, h, a) {
+        let m = state.groupMatches[group][idx];
+        m.homeScore = parseInt(h)||0; m.awayScore = parseInt(a)||0; m.locked = true;
+        computeGroupStandings(group); updateQualified(); buildKnockoutIfNeeded(); save(); renderAll();
+        notify("✅ تم حفظ نتيجة المجموعة");
+    }
+    function unlockGroupMatch(group, idx) { state.groupMatches[group][idx].locked = false; recalcAllGroups(); updateQualified(); buildKnockoutIfNeeded(); save(); renderAll(); }
+    
+    function saveLeagueMatch(idx, h, a) {
+        let m = state.leagueMatches[idx];
+        m.homeScore = parseInt(h)||0; m.awayScore = parseInt(a)||0; m.locked = true;
+        computeLeagueStandings(); updateQualified(); buildKnockoutIfNeeded(); save(); renderAll();
+        notify("✅ تم حفظ مباراة الدوري");
+    }
+    function unlockLeagueMatch(idx) { state.leagueMatches[idx].locked = false; computeLeagueStandings(); updateQualified(); buildKnockoutIfNeeded(); save(); renderAll(); }
+    
+    function saveKnockout(idx, h, a) {
+        let m = state.knockoutMatches[idx];
+        if (m.home === "?" || m.away === "?") { notify("لا يمكن لعب المباراة بعد!", "error"); return; }
+        let hs = parseInt(h)||0, as = parseInt(a)||0;
+        if (hs === as) m.winner = confirm(`تعادل الإقصائيات! اختر الفائز بضربات الترجيح:\nموافق ← ${m.home}\nإلغاء ← ${m.away}`) ? m.home : m.away;
+        else m.winner = hs > as ? m.home : m.away;
+        m.homeScore = hs; m.awayScore = as; m.locked = true;
+        propagateWinners(); save(); renderAll();
+    }
+    function unlockKnockout(idx) { state.knockoutMatches[idx].locked = false; state.knockoutMatches[idx].winner = null; propagateWinners(); save(); renderAll(); }
+    
+    // ---------------------- إدارة الفرق ----------------------
+    function addTeam(name) {
+        let n = name.trim(); if (!n) return;
+        if (state.teams.includes(n)) { notify("الفريق موجود بالفعل!", "error"); return; }
+        state.teams.push(n);
+        if (state.teams.length >= 4 && state.mode) createSmartTournament(state.mode === 'league');
+        else { save(); renderAll(); }
+    }
+    function removeTeam(t) {
+        state.teams = state.teams.filter(tt => tt !== t);
+        if (state.teams.length >= 4 && state.mode) createSmartTournament(state.mode === 'league');
+        else { state.mode = null; state.groups = {}; state.leagueMatches = []; state.knockoutMatches = []; state.champion = null; save(); renderAll(); }
+    }
+    function resetAll() {
+        if (confirm("هل تود مسح البطولة بالكامل والبدء من جديد؟")) {
+            state = { teams: [], mode: null, groups: {}, groupMatches: {}, groupStandings: {}, leagueMatches: [], leagueStandings: [], qualifiedTeams: [], knockoutMatches: [], champion: null };
+            localStorage.removeItem('tournament_smart_v5');
+            document.getElementById('modeBadge').innerHTML = "⚙️ جاهز للإعداد";
+            renderAll();
+        }
+    }
+    
+    // ---------------------- نظام العرض الفني المتوافق مع الموبايل ----------------------
+    function renderAll() { renderStats(); renderTeams(); renderStandings(); renderMatches(); renderKnockout(); }
+    
+    function renderStats() {
+        let totalMatches = 0, goals = 0;
+        if (state.mode === 'groups') for (let g in state.groupMatches) { totalMatches += state.groupMatches[g].length; state.groupMatches[g].forEach(m=>{ if(m.locked) goals+= m.homeScore+m.awayScore; }); }
+        else if (state.mode === 'league') { totalMatches = state.leagueMatches.length; state.leagueMatches.forEach(m=>{ if(m.locked) goals+= m.homeScore+m.awayScore; }); }
+        state.knockoutMatches.forEach(m=>{ if(m.locked) goals+= m.homeScore+m.awayScore; });
+        document.getElementById('statsBar').innerHTML = `
+            <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-label">إجمالي الفرق</div><div class="stat-value">${state.teams.length}</div></div></div>
+            <div class="stat-card"><div class="stat-icon">⚽</div><div><div class="stat-label">المباريات</div><div class="stat-value">${totalMatches + state.knockoutMatches.length}</div></div></div>
+            <div class="stat-card"><div class="stat-icon">🥅</div><div><div class="stat-label">الأهداف</div><div class="stat-value">${goals}</div></div></div>
+            <div class="stat-card"><div class="stat-icon">🏆</div><div><div class="stat-label">البطل الحالي</div><div class="stat-value" style="color:var(--primary)">${state.champion || '?'}</div></div></div>
+        `;
+    }
+    function renderTeams() { let div = document.getElementById('teamsList'); if(!state.teams.length) { div.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem">لم يتم إدخال فرق بعد.</p>'; return; } div.innerHTML = state.teams.map(t => `<div class="team-badge">${t} <span class="delete-team" onclick="removeTeam('${t}')">✕</span></div>`).join(''); }
+    
+    function renderStandings() {
+        let div = document.getElementById('standingsDisplay');
+        if (!state.mode) { div.innerHTML = `<div class="card-title">📊 الترتيب</div><p>يرجى إنشاء البطولة لعرض الجداول</p>`; return; }
+        let html = `<div class="card-title">📊 جداول الترتيب والمراكز</div>`;
+        if (state.mode === 'groups') {
+            for (let g in state.groupStandings) {
+                html += `<h4 style="color:var(--primary);margin:14px 0 6px 0">المجموعة ${g}</h4><table><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>نقاط</th><th>فارق</th></tr></thead><tbody>`;
+                state.groupStandings[g].forEach((row,idx) => { html += `<tr class="${idx<2?'top-two':''}"><td>${idx+1}</td><td><strong>${row.team}</strong></td><td>${row.played}</td><td style="font-weight:bold;color:var(--primary)">${row.pts}</td><td>${row.gd}</td></tr>`; });
+                html += `</tbody></table>`;
+            }
+        } else {
+            html += `<table><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>نقاط</th></tr></thead><tbody>`;
+            state.leagueStandings.forEach((row,idx) => { html += `<tr class="${idx<4?'top-two':''}"><td>${idx+1}</td><td><strong>${row.team}</strong></td><td>${row.played}</td><td>${row.won}</td><td>${row.draw}</td><td style="color:var(--primary);font-weight:bold">${row.pts}</td></tr>`; });
+            html += `</tbody></table>`;
+        }
+        div.innerHTML = html;
+    }
+    
+    function renderMatches() {
+        let div = document.getElementById('matchesDisplay');
+        if (!state.mode) { div.innerHTML = `<div class="card-title">🎯 جدول المباريات</div><p style="font-size:0.85rem;color:var(--text-muted)">يرجى الضغط على زر التوليد بالأعلى لعرض المباريات</p>`; return; }
+        let html = `<div class="card-title">🎯 تسجيل نتائج دور المجموعات / الدوري</div>`;
+        if (state.mode === 'groups') {
+            for (let g in state.groupMatches) {
+                html += `<h4 style="color:var(--primary);margin:12px 0 6px 0">مباريات المجموعة ${g}</h4>`;
+                state.groupMatches[g].forEach((m,idx) => {
+                    if (!m.locked) html += `<div class="match-row"><div>${m.home} 🆚 ${m.away}</div><div class="score-inputs"><input type="number" id="g_${g}_${idx}_h" value="0"><span>-</span><input type="number" id="g_${g}_${idx}_a" value="0"><button onclick="saveGroupMatch('${g}',${idx},document.getElementById('g_${g}_${idx}_h').value,document.getElementById('g_${g}_${idx}_a').value)">حفظ</button></div></div>`;
+                    else html += `<div class="match-row"><div>✅ ${m.home} (${m.homeScore}) - (${m.awayScore}) ${m.away}</div><button class="secondary" onclick="unlockGroupMatch('${g}',${idx})">تعديل</button></div>`;
+                });
+            }
+        } else {
+            state.leagueMatches.forEach((m,idx) => {
+                if (!m.locked) html += `<div class="match-row"><div>${m.home} 🆚 ${m.away}</div><div class="score-inputs"><input type="number" id="l_${idx}_h" value="0"><span>-</span><input type="number" id="l_${idx}_a" value="0"><button onclick="saveLeagueMatch(${idx},document.getElementById('l_${idx}_h').value,document.getElementById('l_${idx}_a').value)">حفظ</button></div></div>`;
+                else html += `<div class="match-row"><div>✅ ${m.home} (${m.homeScore}) - (${m.awayScore}) ${m.away}</div><button class="secondary" onclick="unlockLeagueMatch(${idx})">تعديل</button></div>`;
+            });
+        }
+        div.innerHTML = html;
+    }
+    
+    function renderKnockout() {
+        let div = document.getElementById('knockoutDisplay');
+        if (state.qualifiedTeams.length < 2) { div.innerHTML = `<div class="card-title">🏆 الإقصائيات</div><p>بانتظار تأهل الفرق وظهور الشجرة الزوجية المتوازنة.</p>`; return; }
+        let rounds = {};
+        state.knockoutMatches.forEach(m => { if(!rounds[m.round]) rounds[m.round]=[]; rounds[m.round].push(m); });
+        
+        let html = `<div class="card-title">🏆 شجرة الإقصائيات (خروج المغلوب)</div><div class="ko-stage-container"><div class="tree-flex">`;
+        for (let r in rounds) {
+            html += `<div class="tree-column"><div style="text-align:center;margin-bottom:10px;color:var(--primary);font-weight:bold;">${r}</div>`;
+            rounds[r].forEach((m) => {
+                let globalIdx = state.knockoutMatches.findIndex(k => k.round === m.round && k.home === m.home && k.away === m.away);
+                html += `<div class="ko-card">`;
+                if (!m.locked && m.home !== "?" && m.away !== "?") {
+                    html += `<div style="margin-bottom:8px;font-size:0.85rem">${m.home} 🆚 ${m.away}</div><div class="score-inputs"><input type="number" id="k_${globalIdx}_h" value="0"><span>-</span><input type="number" id="k_${globalIdx}_a" value="0"><button onclick="saveKnockout(${globalIdx},document.getElementById('k_${globalIdx}_h').value,document.getElementById('k_${globalIdx}_a').value)">حفظ</button></div>`;
+                } else if (m.locked) {
+                    html += `<div style="font-size:0.85rem"><span style="color:${m.winner===m.home?'var(--primary)':'white'}">${m.home} (${m.homeScore})</span> - <span style="color:${m.winner===m.away?'var(--primary)':'white'}">(${m.awayScore}) ${m.away}</span></div><button class="secondary" style="margin-top:6px;padding:4px 10px;font-size:0.7rem;" onclick="unlockKnockout(${globalIdx})">تعديل</button>`;
+                } else {
+                    html += `<div style="color:gray;text-align:center;font-size:0.75rem">⏳ في انتظار الخصم (${m.home} ضد ${m.away})</div>`;
+                }
+                html += `</div>`;
+            });
+            html += `</div>`;
+        }
+        html += `</div></div>`;
+        if(state.champion) html += `<div class="celebration-banner"><h3>🏆 البطل الرسمي المتوج: ${state.champion} 🏆</h3></div>`;
+        div.innerHTML = html;
+    }
+    
+    function triggerCelebration() {
+        let canvas = document.getElementById('confetti-canvas'); let ctx = canvas.getContext('2d'); canvas.style.display = 'block'; canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let particles = [];
+        for(let i=0;i<100;i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height-canvas.height, r: Math.random()*5+2, d: Math.random()*canvas.height, color: `hsl(${Math.random()*360},80%,60%)`, tilt: Math.random()*10-5 });
+        let anim;
+        function draw() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{ ctx.beginPath(); ctx.lineWidth=p.r; ctx.strokeStyle=p.color; ctx.moveTo(p.x+p.tilt+p.r/2,p.y); ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/2); ctx.stroke(); p.y+=Math.cos(p.d)+1+p.r/2; if(p.y>canvas.height){ p.x=Math.random()*canvas.width; p.y=-20; }}); anim=requestAnimationFrame(draw); }
+        draw(); setTimeout(()=>{ cancelAnimationFrame(anim); canvas.style.display='none'; }, 4000);
+    }
+    
+    function notify(msg, type='info') { let t = document.createElement('div'); t.textContent = msg; t.style.cssText = `position:fixed;bottom:20px;left:20px;background:${type==='error'?'#ef4444':'#10b981'};color:white;padding:8px 18px;border-radius:50px;z-index:9999;font-size:0.8rem`; document.body.appendChild(t); setTimeout(()=>t.remove(), 2500); }
+    
+    document.getElementById('addTeamBtn').onclick = () => { addTeam(document.getElementById('singleTeam').value); document.getElementById('singleTeam').value=''; };
+    document.getElementById('addBulkBtn').onclick = () => { document.getElementById('bulkTeams').value.split(/\r?\n/).forEach(l=>addTeam(l)); document.getElementById('bulkTeams').value=''; };
+    document.getElementById('autoTournamentBtn').onclick = () => createSmartTournament(false);
+    document.getElementById('forceLeagueBtn').onclick = () => createSmartTournament(true);
+    document.getElementById('resetBtn').onclick = () => resetAll();
+    document.querySelectorAll('.tab-btn').forEach(btn => { btn.onclick = () => { document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active'); }; });
+    
+    window.onload = () => load();
+</script>
+</body>
+</html>
